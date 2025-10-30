@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CTGP-7イントロクイズ</title>
+<style>
+  body {
+    font-family: "Noto Sans JP", sans-serif;
+    background: radial-gradient(circle, #202040, #000020);
+    color: white;
+    text-align: center;
+    padding: 30px;
+  }
+  h1 {
+    font-size: 2em;
+    margin-bottom: 20px;
+  }
+  button {
+    font-size: 1.2em;
+    margin: 10px;
+    padding: 10px 25px;
+    border: none;
+    border-radius: 12px;
+    background: #3a6df0;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  button:hover { background: #5a8ff0; }
+  #quiz, #answer { display: none; }
+</style>
+</head>
+<body>
+
+<h1>CTGP-7イントロクイズ 🎵</h1>
+
+<!-- 初期画面 -->
+<div id="startScreen">
+  <p>3秒だけ再生されるイントロを聞いて、どのコースか当ててみよう！</p>
+  <button id="startBtn">START!!!</button>
+</div>
+
+<!-- クイズ画面 -->
+<div id="quiz">
+  <audio id="audio"></audio>
+  <div>
+    <button id="replayBtn">もう一度再生</button>
+    <button id="showAnswerBtn">答えを見る</button>
+    <button id="nextBtn">次の問題</button>
+  </div>
+  <p id="answer"></p>
+</div>
+
+<script src="tracks.js"></script>
+<script>
+let currentTrack = null;
+let audioElement = document.getElementById("audio");
+
+function playIntro(url) {
+  audioElement.src = url;
+  audioElement.currentTime = 0;
+  audioElement.play();
+  setTimeout(() => { audioElement.pause(); }, 3000); // 3秒で停止
+}
+
+function newQuestion() {
+  document.getElementById("answer").style.display = "none";
+  const randomIndex = Math.floor(Math.random() * tracks.length);
+  currentTrack = tracks[randomIndex];
+  playIntro(currentTrack.url);
+}
+
+document.getElementById("startBtn").addEventListener("click", () => {
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  newQuestion();
+});
+
+document.getElementById("replayBtn").addEventListener("click", () => {
+  if (currentTrack) playIntro(currentTrack.url);
+});
+
+document.getElementById("showAnswerBtn").addEventListener("click", () => {
+  const ans = document.getElementById("answer");
+  ans.textContent = "✅ 答え：" + currentTrack.name;
+  ans.style.display = "block";
+});
+
+document.getElementById("nextBtn").addEventListener("click", newQuestion);
+</script>
+
+</body>
+</html>
